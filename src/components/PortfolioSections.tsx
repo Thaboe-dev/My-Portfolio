@@ -17,7 +17,6 @@ type Project = {
   results?: {
     summary: string;
     metrics: { label: string; value: string; detail?: string }[];
-    notes: string[];
   };
   demos?: {
     title: string;
@@ -109,7 +108,7 @@ const experiences: TimelineItem[] = [
 
 const projects: Project[] = [
   {
-    date: "Sep - Dec 2026",
+    date: "Sep 2026 - Present",
     title: "Agent-Augmented VLA for Training-Free Policy Adaptation",
     description: "For our CMU-Africa capstone with Neotix Robotics, we built a runtime supervisor for RoboTwin’s bimanual mug-hanging task. A frozen vision-language-action policy handles the initial grasp and handoff. Claude checks progress from camera images at intervals and can trigger a grasp recovery or hand control to a motion planner for hanging, all without retraining the policy.",
     results: {
@@ -119,19 +118,14 @@ const projects: Project[] = [
         { label: "Supervised", value: "50%", detail: "10 of 20 scenes" },
         { label: "Improvement", value: "+35 pts", detail: "Percentage points" },
       ],
-      notes: [
-        "A scene counted as a baseline success if either of two attempts succeeded. The supervised system had one attempt per scene. We confirmed all 10 supervised successes on video.",
-        "The supervised system took 2.8 seconds per action against a 1.5-second target. Of the 10 supervised failures, four involved a missed right-arm grasp and four involved the mug toppling during hanging.",
-        "The system used RGB-D images and SAM 3 for perception, and the simulator supplied the planner’s hang target. Camera-only targeting and physical robot trials remain future work.",
-      ],
     },
     demos: [
       {
         title: "Successful supervised run",
-        description: "Two camera views show the left arm grasping the mug, the right arm picking it up, and the planner guiding the handle onto the peg.",
+        description: "The left arm grasps the mug, the right arm picks it up, and the planner guides the handle onto the peg.",
         src: "/videos/vla-capstone/supervised-success.mp4",
         poster: "/videos/vla-capstone/supervised-success.webp",
-        width: 960,
+        width: 320,
         height: 272,
       },
       {
@@ -257,7 +251,6 @@ function ProjectCard({ item }: { item: Project }) {
                   </div>
                 ))}
               </dl>
-              {item.results.notes.map((note) => <p key={note}>{note}</p>)}
             </div>
           )}
           {item.demos && (
