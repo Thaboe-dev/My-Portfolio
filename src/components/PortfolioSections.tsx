@@ -14,6 +14,19 @@ type Project = {
   date: string;
   title: string;
   description: string;
+  results?: {
+    summary: string;
+    metrics: { label: string; value: string; detail?: string }[];
+    notes: string[];
+  };
+  demos?: {
+    title: string;
+    description: string;
+    src: string;
+    poster: string;
+    width: number;
+    height: number;
+  }[];
   tags: string[];
 };
 
@@ -96,10 +109,41 @@ const experiences: TimelineItem[] = [
 
 const projects: Project[] = [
   {
-    date: "Sep 2026 - Present",
+    date: "Sep - Dec 2026",
     title: "Agent-Augmented VLA for Training-Free Policy Adaptation",
-    description: "Designing an agentic supervision harness that monitors a frozen vision-language-action policy at runtime, detects execution failures, and applies corrective actions without retraining or collecting new demonstrations. Evaluating the approach on LIBERO manipulation tasks before sim-to-real transfer to bimanual YAM robots.",
-    tags: ["Vision-Language-Action", "Agentic AI", "LIBERO", "Robot Manipulation", "Sim-to-Real"],
+    description: "For our CMU-Africa capstone with Neotix Robotics, we built a runtime supervisor for RoboTwin’s bimanual mug-hanging task. A frozen vision-language-action policy handles the initial grasp and handoff. Claude checks progress from camera images at intervals and can trigger a grasp recovery or hand control to a motion planner for hanging, all without retraining the policy.",
+    results: {
+      summary: "Mug-hanging success across 20 held-out RoboTwin scenes",
+      metrics: [
+        { label: "Policy alone", value: "15%", detail: "3 of 20 scenes" },
+        { label: "Supervised", value: "50%", detail: "10 of 20 scenes" },
+        { label: "Improvement", value: "+35 pts", detail: "Percentage points" },
+      ],
+      notes: [
+        "A scene counted as a baseline success if either of two attempts succeeded. The supervised system had one attempt per scene. We confirmed all 10 supervised successes on video.",
+        "The supervised system took 2.8 seconds per action against a 1.5-second target. Of the 10 supervised failures, four involved a missed right-arm grasp and four involved the mug toppling during hanging.",
+        "The system used RGB-D images and SAM 3 for perception, and the simulator supplied the planner’s hang target. Camera-only targeting and physical robot trials remain future work.",
+      ],
+    },
+    demos: [
+      {
+        title: "Successful supervised run",
+        description: "Two camera views show the left arm grasping the mug, the right arm picking it up, and the planner guiding the handle onto the peg.",
+        src: "/videos/vla-capstone/supervised-success.mp4",
+        poster: "/videos/vla-capstone/supervised-success.webp",
+        width: 960,
+        height: 272,
+      },
+      {
+        title: "Failed hanging attempt",
+        description: "The right arm lifts the mug toward the peg. The mug falls onto the table before the handle catches.",
+        src: "/videos/vla-capstone/failed-attempt.mp4",
+        poster: "/videos/vla-capstone/failed-attempt.webp",
+        width: 320,
+        height: 240,
+      },
+    ],
+    tags: ["Vision-Language-Action", "Runtime Supervision", "RoboTwin", "Bimanual Manipulation", "Motion Planning"],
   },
   {
     date: "May 2026 - Present",
@@ -201,6 +245,47 @@ function ProjectCard({ item }: { item: Project }) {
           <h3 className="font-medium leading-snug text-slate-900 dark:text-slate-200">{item.title}</h3>
           <p className="mt-2 text-sm leading-normal">{item.description}</p>
           <Tags tags={item.tags} />
+          {item.results && (
+            <div className="mt-5 space-y-3 text-sm leading-normal">
+              <h4 className="font-medium text-slate-900 dark:text-slate-200">{item.results.summary}</h4>
+              <dl className="grid grid-cols-3 divide-x divide-slate-200 rounded-md border border-slate-200 bg-slate-50 dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800/50">
+                {item.results.metrics.map(({ label, value, detail }) => (
+                  <div key={label} className="space-y-1 px-2 py-3 sm:px-3">
+                    <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{label}</dt>
+                    <dd className="text-lg font-semibold leading-none text-teal-800 tabular-nums dark:text-teal-300">{value}</dd>
+                    {detail && <dd className="text-xs text-slate-600 dark:text-slate-400">{detail}</dd>}
+                  </div>
+                ))}
+              </dl>
+              {item.results.notes.map((note) => <p key={note}>{note}</p>)}
+            </div>
+          )}
+          {item.demos && (
+            <div className="mt-5 space-y-4">
+              <h4 className="text-sm font-medium text-slate-900 dark:text-slate-200">Simulation clips</h4>
+              {item.demos.map(({ title, description, src, poster, width, height }) => (
+                <figure key={src} className="space-y-2">
+                  <video
+                    aria-label={title}
+                    className="block h-auto max-w-full rounded-md bg-slate-950"
+                    controls
+                    height={height}
+                    playsInline
+                    poster={poster}
+                    preload="none"
+                    width={width}
+                  >
+                    <source src={src} type="video/mp4" />
+                    <a href={src}>Download {title.toLowerCase()}</a>
+                  </video>
+                  <figcaption className="text-sm leading-normal">
+                    <span className="block font-medium text-slate-900 dark:text-slate-200">{title}</span>
+                    {description}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </div>
       </CardShell>
     </li>
